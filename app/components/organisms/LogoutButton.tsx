@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/app/components/atoms/Icon";
 import { Button } from "@/app/components/atoms/Button";
+import { requestAuth } from "@/app/lib/auth-client";
 export function LogoutButton() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -11,15 +12,11 @@ export function LogoutButton() {
     setPending(true);
     setError("");
     try {
-      const response = await fetch("/api/auth/logout", {
-        method: "POST",
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!response.ok && response.status !== 401) throw new Error();
+      await requestAuth("logout");
       router.replace("/login");
       router.refresh();
-    } catch {
-      setError("Gagal keluar. Coba lagi.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Gagal keluar. Coba lagi.");
     } finally {
       setPending(false);
     }

@@ -7,6 +7,7 @@ import { Alert } from "@/app/components/atoms/Alert";
 import { Button } from "@/app/components/atoms/Button";
 import { FormField } from "@/app/components/molecules/FormField";
 import { loginSchema } from "@/app/lib/schemas";
+import { requestAuth } from "@/app/lib/auth-client";
 
 export function LoginForm() {
   const router = useRouter();
@@ -27,23 +28,11 @@ export function LoginForm() {
     setPending(true);
     setError("");
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input.data),
-        signal: AbortSignal.timeout(20_000),
-      });
-      if (!response.ok) {
-        const result: unknown = await response.json();
-        const message = typeof result === "object" && result !== null && "message" in result && typeof result.message === "string"
-          ? result.message : "Gagal masuk. Silakan coba lagi.";
-        setError(message);
-        return;
-      }
+      await requestAuth("login", input.data);
       router.replace("/");
       router.refresh();
-    } catch {
-      setError("Koneksi terputus atau terlalu lama. Periksa jaringan lalu coba masuk kembali.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Gagal masuk. Silakan coba lagi.");
     } finally {
       submitting.current = false;
       setPending(false);
