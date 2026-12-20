@@ -10,6 +10,22 @@ export function detectImageMime(bytes: Uint8Array): "image/jpeg" | "image/png" |
   return null;
 }
 
+// Android document providers can return a missing or generic MIME type.
+// Read only the signature so large originals are not loaded into an ArrayBuffer.
+export async function normalizePickedImage(file: Blob): Promise<Blob> {
+  let header: Uint8Array;
+  try {
+    header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  } catch {
+    throw new Error("Foto tidak dapat dibaca dari penyimpanan. Unduh ke HP atau pilih ulang melalui Galeri.");
+  }
+  const mime = detectImageMime(header);
+  if (!mime) {
+    throw new Error("Format foto tidak valid. Pilih file JPEG, PNG, atau WebP yang dapat dibuka di Galeri.");
+  }
+  return file.type === mime ? file : file.slice(0, file.size, mime);
+}
+
 export function validateImageFile(bytes: Uint8Array, declaredMime: string) {
   const metadata = uploadMetadataSchema.safeParse({ size: bytes.byteLength, type: declaredMime });
   if (!metadata.success) throw new Error("Gunakan foto JPEG, PNG, atau WebP berukuran maksimal 1 MB.");

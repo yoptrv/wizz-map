@@ -1,6 +1,7 @@
 "use client";
 
 import { LIMITS } from "@/app/lib/schemas";
+import { normalizePickedImage } from "@/app/lib/file-security";
 import type { ExtractedLocation } from "@/app/types/survey";
 
 function encodeJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
@@ -98,13 +99,15 @@ export async function processImageWithFallback(
   signal?: AbortSignal,
 ): Promise<ExtractedLocation> {
   onCompress?.();
-  const result = await recognize(await processImage(file, timemark, signal));
+  signal?.throwIfAborted();
+  const source = await normalizePickedImage(file);
+  const result = await recognize(await processImage(source, timemark, signal));
   if (
     timemark &&
     (result.latitude === undefined || result.longitude === undefined)
   ) {
     onCompress?.();
-    return recognize(await processImage(file, false, signal));
+    return recognize(await processImage(source, false, signal));
   }
   return result;
 }

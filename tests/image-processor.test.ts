@@ -46,16 +46,27 @@ test("resizes, crops, retries full image once, and cleans resources even after d
   const create = t.mock.method(URL, "createObjectURL", () => "blob:test");
   const revoke = t.mock.method(URL, "revokeObjectURL", () => {});
   let calls = 0;
-  const result = await processImageWithFallback(new Blob(), async () => {
+  const picked = new File([Uint8Array.from([0xff, 0xd8, 0xff, 0xe0])], "photo", {
+    type: "application/octet-stream",
+  });
+  const result = await processImageWithFallback(picked, async () => {
     calls += 1;
     return calls === 1 ? { photoAddress: "Jl Contoh" } : { photoAddress: "Jl Contoh", latitude: -6.1, longitude: 106.1 };
   });
   assert.equal(result.latitude, -6.1);
   assert.equal(calls, 2);
+  assert.equal((create.mock.calls[0].arguments[0] as Blob).type, "image/jpeg");
+  assert.equal((create.mock.calls[1].arguments[0] as Blob).type, "image/jpeg");
   assert.equal(rectangles[0][1], 1760);
   assert.equal(rectangles[0][3], 1440);
   assert.equal(rectangles[1][1], 0);
   assert.ok(dimensions.every(([width, height]) => Math.max(width, height) <= 1280));
+  await assert.rejects(
+    processImageWithFallback(new Blob(["fake image"], { type: "image/jpeg" }), async () => {
+      throw new Error("Invalid photo must not reach OCR");
+    }),
+    /Format foto tidak valid/,
+  );
   failDecode = true;
   await assert.rejects(processImage(new Blob()), /tidak dapat dibuka/);
   assert.equal(create.mock.callCount(), 3);

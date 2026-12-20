@@ -6,7 +6,7 @@ import {
   matchLocation,
   uncheckedMatch,
 } from "@/app/lib/queue-pipeline";
-import { imageMimeSchema, LIMITS } from "@/app/lib/schemas";
+import { LIMITS } from "@/app/lib/schemas";
 import { saveLocation } from "@/app/lib/local-history";
 import type { ExtractedLocation, QueueItemStatus } from "@/app/types/survey";
 
@@ -105,10 +105,6 @@ export function useUploadQueue() {
       setError(
         `Antrean maksimal ${LIMITS.batchPhotos} foto. Hapus item selesai untuk menambah foto.`,
       );
-      return;
-    }
-    if (files.some((file) => !imageMimeSchema.safeParse(file.type).success)) {
-      setError("Pilih foto JPEG, PNG, atau WebP.");
       return;
     }
     const added = files.map((file) => ({

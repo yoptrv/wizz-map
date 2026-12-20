@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detectImageMime, validateImageFile } from "@/app/lib/file-security";
+import { detectImageMime, normalizePickedImage, validateImageFile } from "@/app/lib/file-security";
 import { LIMITS } from "@/app/lib/schemas";
 
 const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0]);
@@ -27,4 +27,37 @@ test("accepts exactly 1 MB and rejects one byte over the limit", () => {
   const oversized = new Uint8Array(LIMITS.uploadBytes + 1);
   oversized.set(jpeg);
   assert.throws(() => validateImageFile(oversized, "image/jpeg"));
+});
+
+test("normalizes images with missing or incorrect MIME from document pickers", async (t) => {
+  for (const [bytes, expected, declared] of [
+    [jpeg, "image/jpeg", ""],
+    [jpeg, "image/jpeg", "image/jpg"],
+    [png, "image/png", "application/octet-stream"],
+    [webp, "image/webp", "image/jpeg"],
+  ] as const) {
+    const file = new File([bytes], "photo", { type: declared });
+    const slice = t.mock.method(file, "slice", file.slice.bind(file));
+    const normalized = await normalizePickedImage(file);
+    assert.equal(normalized.type, expected);
+    assert.equal(normalized.size, file.size);
+    assert.deepEqual(new Uint8Array(await normalized.arrayBuffer()), bytes);
+    assert.deepEqual(slice.mock.calls[0].arguments, [0, 12]);
+  }
+
+  const valid = new File([jpeg], "photo.jpg", { type: "image/jpeg" });
+  assert.equal(await normalizePickedImage(valid), valid);
+});
+
+test("rejects invalid signatures and explains inaccessible document provider files", async (t) => {
+  await assert.rejects(
+    normalizePickedImage(new File(["not a photo"], "fake.jpg", { type: "image/jpeg" })),
+    /Format foto tidak valid/,
+  );
+  await assert.rejects(normalizePickedImage(new File([], "empty.jpg")), /Format foto tidak valid/);
+  const unreadable = new File([jpeg], "photo.jpg");
+  t.mock.method(unreadable, "slice", () => {
+    throw new DOMException("Cannot read file", "NotReadableError");
+  });
+  await assert.rejects(normalizePickedImage(unreadable), /Unduh ke HP atau pilih ulang melalui Galeri/);
 });

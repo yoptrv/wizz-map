@@ -19,7 +19,7 @@ export function PhotoPicker({
           id={id}
           type="file"
           className="peer sr-only"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
           multiple
           disabled={disabled || remaining === 0}
           aria-describedby={`${id}-help`}
