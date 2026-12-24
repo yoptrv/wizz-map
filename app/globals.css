@@ -5,15 +5,11 @@
 @layer base {
   :root {
     color-scheme: light;
-    scroll-padding-top: 5rem;
+    scroll-padding: 1rem 0 6rem;
   }
 
   body {
     @apply bg-canvas text-ink font-sans;
-  }
-
-  h1, h2, h3 {
-    text-wrap: balance;
   }
 
   p, h2, h3 {
@@ -21,7 +17,7 @@
   }
 
   button, a, input, select, textarea {
-    -webkit-tap-highlight-color: transparent;
+    -webkit-tap-highlight-color: #00000000;
   }
 
   :focus-visible {
@@ -29,7 +25,7 @@
     outline-offset: 3px;
   }
 
-  button:enabled, select:enabled {
+  button:enabled, select:enabled, summary {
     cursor: pointer;
   }
 
@@ -40,22 +36,50 @@
 
 @layer components {
   .panel {
-    @apply min-w-0 rounded-xl border border-line bg-white p-4 sm:p-6;
+    @apply min-w-0 rounded-2xl border border-line bg-white p-4 sm:p-5;
   }
 
   .page-heading {
-    @apply text-[1.625rem] leading-tight font-bold tracking-tight sm:text-3xl;
+    @apply text-2xl font-bold leading-tight tracking-tight sm:text-3xl;
+  }
+
+  .quick-action {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-white px-2 text-sm font-semibold text-brand transition-colors duration-150 hover:border-brand active:bg-tint;
+  }
+
+  .nav-item {
+    @apply flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-secondary transition-colors duration-150 hover:text-brand active:bg-tint;
+  }
+
+  .nav-item[aria-current="page"] {
+    @apply font-bold text-brand;
+  }
+
+  .nav-item[aria-current="page"] > span {
+    @apply bg-tint;
+  }
+
+  .disclosure > summary {
+    @apply flex min-h-12 list-none items-center gap-2 text-sm font-semibold text-secondary hover:text-brand;
+  }
+
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .disclosure[open] > summary > svg:last-child {
+    transform: rotate(180deg);
   }
 
   .field {
-    @apply block min-h-12 w-full min-w-0 rounded-lg border border-control bg-white px-3 py-2.5 text-base font-normal text-ink transition-colors duration-150;
+    @apply block min-h-12 w-full min-w-0 rounded-xl border border-control bg-white px-3 py-2.5 text-base font-normal text-ink transition-colors duration-150;
   }
 
   .field::placeholder {
-    color: #607384;
+    color: theme("colors.muted");
   }
 
-  .field:enabled:hover {
+  .field:enabled:hover:not(:focus) {
     @apply border-muted;
   }
 
@@ -70,15 +94,10 @@
   }
 }
 
-@layer utilities {
-  .min-h-viewport {
-    min-height: 100vh;
-  }
-
-  @supports (min-height: 100dvh) {
-    .min-h-viewport {
-      min-height: 100dvh;
-    }
+@media (max-width: 767px) and (max-height: 567px),
+       (min-width: 375px) and (max-width: 767px) and (max-height: 619px) {
+  .login-map {
+    display: none;
   }
 }
 

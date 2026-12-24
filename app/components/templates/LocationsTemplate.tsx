@@ -1,19 +1,21 @@
 import type { ReactNode } from "react";
 export function LocationsTemplate({
+  count,
   filters,
   children,
   maintenance,
 }: {
+  count: string;
   filters: ReactNode;
   children: ReactNode;
   maintenance: ReactNode;
 }) {
   return (
     <>
-      <div>
-        <h1 className="page-heading">Kunjungan</h1>
-        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
-          Browser ini menyimpan hingga 200 tujuan terbaru.
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight">Kunjungan</h1>
+        <p aria-live="polite" className="rounded-full bg-tint px-3 py-1 text-sm font-semibold tabular-nums text-brand">
+          {count}
         </p>
       </div>
       {filters}

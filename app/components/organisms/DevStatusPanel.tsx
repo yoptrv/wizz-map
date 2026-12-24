@@ -14,7 +14,7 @@ export function DevStatusPanel({
   metrics,
 }: Props) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <section className="panel">
         <h2 className="mb-4 text-lg font-semibold">Konfigurasi</h2>
         <dl className="divide-y divide-line">
@@ -34,11 +34,11 @@ export function DevStatusPanel({
       <section className="panel">
         <h2 className="mb-4 text-lg font-semibold">Runtime</h2>
         <dl className="grid grid-cols-[auto_1fr] gap-3 text-sm [&>dd]:text-right">
-          <dt className="text-muted">Versi aplikasi</dt>
+          <dt className="text-secondary">Versi aplikasi</dt>
           <dd className="font-mono">{version}</dd>
-          <dt className="text-muted">Node.js</dt>
+          <dt className="text-secondary">Node.js</dt>
           <dd className="font-mono">{nodeVersion}</dd>
-          <dt className="text-muted">Server dimulai</dt>
+          <dt className="text-secondary">Server dimulai</dt>
           <dd>{formatDate(metrics.startedAt)}</dd>
         </dl>
       </section>
@@ -53,7 +53,7 @@ export function DevStatusPanel({
               <p className="my-2 text-2xl font-semibold tabular-nums">
                 {metrics[service].requests}
               </p>
-              <p className="text-sm leading-5 text-muted">
+              <p className="text-sm leading-5 text-secondary">
                 Error terakhir
                 <br />
                 {metrics[service].lastErrorAt
@@ -64,7 +64,7 @@ export function DevStatusPanel({
           ))}
         </div>
       </section>
-      <p className="text-sm leading-6 text-muted">
+      <p className="text-sm leading-6 text-secondary">
         Jumlah permintaan dihitung per proses dan kembali ke nol saat server dimulai ulang.
       </p>
     </div>

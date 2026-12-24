@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "WizzMaps", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#006ba6" };
+export const viewport: Viewport = { themeColor: "#0369A1" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

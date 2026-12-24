@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon } from "@/app/components/atoms/Icon";
 import { Badge } from "@/app/components/atoms/Badge";
 import { Button } from "@/app/components/atoms/Button";
@@ -22,6 +22,8 @@ const tones = {
   unchecked: "neutral",
 } as const;
 export function ExtractionCard({
+  filename,
+  remove,
   data,
   match,
   duplicate,
@@ -29,6 +31,8 @@ export function ExtractionCard({
   onSave,
   onEdit,
 }: {
+  filename: ReactNode;
+  remove: ReactNode;
   data: ExtractedLocation;
   match: AddressMatchResult;
   duplicate: boolean;
@@ -39,42 +43,19 @@ export function ExtractionCard({
   const [editing, setEditing] = useState(false);
   const urls = buildGoogleMapsUrls(data);
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <p className="text-lg font-semibold leading-7">
-          {data.photoAddress || "Tujuan berdasarkan koordinat"}
-        </p>
-        <CoordinatesBadge latitude={data.latitude} longitude={data.longitude} />
-      </div>
-      {(data.photoCode || data.photoTimestampText || data.visitNoteRaw) && (
-        <div className="space-y-1.5 text-sm leading-5 text-muted">
-          {data.photoCode && (
-            <p className="break-all font-mono tabular-nums">Kode · {data.photoCode}</p>
-          )}
-          {data.photoTimestampText && <p>{data.photoTimestampText}</p>}
-          {data.visitNoteRaw && <p>Catatan foto · {data.visitNoteRaw}</p>}
-        </div>
-      )}
-      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        {filename}
         <Badge tone={tones[match.status]}>{labels[match.status]}</Badge>
-        <p className="text-sm leading-6 text-muted">{match.reason}</p>
       </div>
-      {match.resolvedAddress && (
-        <div className="text-sm leading-6 text-muted">
-          <p>{match.resolvedAddress}</p>
-          <a
-            href="https://www.openstreetmap.org/copyright"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center text-xs underline"
-          >
-            © OpenStreetMap contributors
-          </a>
-        </div>
-      )}
+      <p className="text-lg font-bold leading-6">
+        {data.photoAddress || "Tujuan berdasarkan koordinat"}
+      </p>
+      <CoordinatesBadge latitude={data.latitude} longitude={data.longitude} />
+      <p className="text-sm leading-5 text-secondary">{match.reason}</p>
       {duplicate && <Alert>Kode foto sudah tersimpan di riwayat.</Alert>}
       <MapActions {...urls} />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
         <Button
           variant="secondary"
           disabled={saving || editing}
@@ -90,8 +71,9 @@ export function ExtractionCard({
           onClick={() => setEditing(!editing)}
         >
           <Icon name="edit" className="size-4" />
-          Edit tujuan
+          Edit
         </Button>
+        {remove}
       </div>
       {editing && (
         <ManualLocationForm
@@ -102,6 +84,32 @@ export function ExtractionCard({
           }}
           onCancel={() => setEditing(false)}
         />
+      )}
+      {(data.photoCode || data.photoTimestampText || data.visitNoteRaw || match.resolvedAddress) && (
+        <details className="disclosure border-t border-line">
+          <summary>
+            Detail foto dan alamat
+            <Icon name="chevron" className="ml-auto size-4" />
+          </summary>
+          <div className="space-y-1.5 text-sm leading-5 text-secondary">
+            {data.photoCode && <p className="break-all font-mono tabular-nums">Kode · {data.photoCode}</p>}
+            {data.photoTimestampText && <p>{data.photoTimestampText}</p>}
+            {data.visitNoteRaw && <p>Catatan foto · {data.visitNoteRaw}</p>}
+            {match.resolvedAddress && (
+              <>
+                <p>{match.resolvedAddress}</p>
+                <a
+                  href="https://www.openstreetmap.org/copyright"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center text-xs underline"
+                >
+                  © OpenStreetMap contributors
+                </a>
+              </>
+            )}
+          </div>
+        </details>
       )}
     </div>
   );

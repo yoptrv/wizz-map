@@ -10,14 +10,9 @@ export function UploadTemplate({
 }) {
   return (
     <>
-      <div>
-        <h1 className="page-heading">Foto lokasi</h1>
-        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
-          Pilih foto lokasi atau isi tujuan manual untuk membukanya di Google Maps.
-        </p>
-      </div>
+      <h1 className="sr-only">Foto lokasi</h1>
       {manual}
-      <section aria-label="Upload foto" className="overflow-hidden rounded-xl border border-line bg-white">
+      <section aria-label="Upload foto" className="space-y-1 rounded-2xl border border-dashed border-[#7DD3FC] bg-[#F0F9FF] px-3 pb-2 pt-4 sm:px-5">
         {picker}
       </section>
       {queue}

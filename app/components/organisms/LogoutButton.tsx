@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/app/components/atoms/Icon";
-import { Button } from "@/app/components/atoms/Button";
 import { requestAuth } from "@/app/lib/auth-client";
 export function LogoutButton() {
   const [pending, setPending] = useState(false);
@@ -22,13 +21,19 @@ export function LogoutButton() {
     }
   }
   return (
-    <div className="text-right">
-      <Button variant="quiet" className="" onClick={logout} disabled={pending}>
-        <Icon name="logout" className="size-[18px]" />
-        {pending ? "Keluar…" : "Keluar"}
-      </Button>
+    <div className="relative">
+      <button
+        type="button"
+        aria-label={pending ? "Keluar…" : "Keluar"}
+        title="Keluar"
+        className="-mr-2 flex min-h-12 w-12 items-center justify-center rounded-full text-secondary hover:text-brand active:bg-tint disabled:text-muted"
+        onClick={logout}
+        disabled={pending}
+      >
+        <Icon name="logout" className="size-[22px]" />
+      </button>
       {error && (
-        <p role="alert" className="text-xs text-red-800">
+        <p role="alert" className="absolute right-0 top-full z-10 w-60 rounded-xl bg-danger-soft p-3 text-sm text-danger">
           {error}
         </p>
       )}

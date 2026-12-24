@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { Icon } from "@/app/components/atoms/Icon";
 import { Alert } from "@/app/components/atoms/Alert";
 import { Button } from "@/app/components/atoms/Button";
 import { CoordinatesBadge } from "@/app/components/molecules/CoordinatesBadge";
@@ -14,7 +15,7 @@ type DestinationState =
   | { stage: "editing"; data?: ExtractedLocation }
   | { stage: "ready" | "saving" | "saved"; data: ExtractedLocation };
 
-export function ManualDestination({ historyReady }: { historyReady: boolean }) {
+export function ManualDestination({ historyReady, homeAction }: { historyReady: boolean; homeAction: ReactNode }) {
   const [state, setState] = useState<DestinationState | null>(null);
   const [error, setError] = useState("");
   const saving = useRef(false);
@@ -40,9 +41,13 @@ export function ManualDestination({ historyReady }: { historyReady: boolean }) {
 
   if (!state) {
     return (
-      <Button variant="secondary" onClick={() => setState({ stage: "editing" })}>
-        Input tujuan manual
-      </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <button className="quick-action" type="button" onClick={() => setState({ stage: "editing" })}>
+          <Icon name="edit" />
+          Input manual
+        </button>
+        {homeAction}
+      </div>
     );
   }
 
@@ -54,6 +59,7 @@ export function ManualDestination({ historyReady }: { historyReady: boolean }) {
           initial={previous ?? {}}
           includePhotoCode={false}
           onApply={(data) => setState({ stage: "ready", data })}
+          onClose={() => setState(null)}
           onCancel={() => setState(previous ? { stage: "ready", data: previous } : null)}
         />
       </section>
@@ -62,9 +68,9 @@ export function ManualDestination({ historyReady }: { historyReady: boolean }) {
 
   const { data, stage } = state;
   return (
-    <section aria-label="Tujuan manual" className="panel space-y-4">
+    <section aria-label="Tujuan manual" className="panel space-y-3">
       <div className="space-y-2">
-        <h2 className="text-lg font-semibold">{data.photoAddress || "Tujuan dari koordinat"}</h2>
+        <h2 className="text-lg font-bold leading-6">{data.photoAddress || "Tujuan dari koordinat"}</h2>
         {data.latitude !== undefined && (
           <CoordinatesBadge latitude={data.latitude} longitude={data.longitude} />
         )}

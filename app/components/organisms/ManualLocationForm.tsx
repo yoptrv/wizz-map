@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState, type FormEvent } from "react";
+import { Icon } from "@/app/components/atoms/Icon";
 import { Button } from "@/app/components/atoms/Button";
 import { Alert } from "@/app/components/atoms/Alert";
 import { FormField } from "@/app/components/molecules/FormField";
@@ -10,11 +11,13 @@ export function ManualLocationForm({
   includePhotoCode = true,
   onApply,
   onCancel,
+  onClose = onCancel,
 }: {
   initial: Partial<ExtractedLocation>;
   includePhotoCode?: boolean;
   onApply: (data: ExtractedLocation) => void;
   onCancel: () => void;
+  onClose?: () => void;
 }) {
   const [error, setError] = useState("");
   const id = useId();
@@ -39,15 +42,25 @@ export function ManualLocationForm({
     onApply(result.data);
   }
   return (
-    <form
-      onSubmit={submit}
-      className="space-y-4 border-t border-line pt-5"
-    >
-      <h3 className="text-lg font-semibold">Periksa tujuan</h3>
+    <form onSubmit={submit} className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-lg font-bold">Periksa tujuan</h3>
+        {!includePhotoCode && (
+          <button
+            type="button"
+            aria-label="Tutup input tujuan"
+            onClick={onClose}
+            className="-my-2 -mr-2 flex min-h-12 w-12 items-center justify-center rounded-full text-secondary hover:text-brand active:bg-tint"
+          >
+            <Icon name="close" />
+          </button>
+        )}
+      </div>
       <FormField
         id={`${id}-address`}
         name="photoAddress"
         label="Alamat tujuan"
+        placeholder="Nama jalan atau tempat"
         defaultValue={initial.photoAddress ?? ""}
         maxLength={2000}
       />
@@ -56,6 +69,7 @@ export function ManualLocationForm({
           id={`${id}-latitude`}
           name="latitude"
           label="Latitude"
+          className="px-2.5 font-mono tabular-nums"
           inputMode="decimal"
           defaultValue={initial.latitude ?? ""}
           placeholder="−6.123456"
@@ -64,6 +78,7 @@ export function ManualLocationForm({
           id={`${id}-longitude`}
           name="longitude"
           label="Longitude"
+          className="px-2.5 font-mono tabular-nums"
           inputMode="decimal"
           defaultValue={initial.longitude ?? ""}
           placeholder="106.123456"
@@ -73,19 +88,16 @@ export function ManualLocationForm({
         <FormField
           id={`${id}-code`}
           name="photoCode"
+          className="font-mono tabular-nums"
           label="Kode foto (opsional)"
           defaultValue={initial.photoCode ?? ""}
           maxLength={100}
         />
       )}
       {error && <Alert error>{error}</Alert>}
-      <div className="grid grid-cols-2 gap-3">
-        <Button type="submit" variant="secondary">
-          Terapkan
-        </Button>
-        <Button variant="quiet" onClick={onCancel}>
-          Batal
-        </Button>
+      <div className="grid grid-cols-[2fr_3fr] gap-3 pt-1">
+        <Button variant="quiet" onClick={onCancel}>Batal</Button>
+        <Button type="submit">Terapkan</Button>
       </div>
     </form>
   );

@@ -5,7 +5,7 @@ import { Alert } from "@/app/components/atoms/Alert";
 import { Button } from "@/app/components/atoms/Button";
 import { Spinner } from "@/app/components/atoms/Spinner";
 import { DateFilter } from "@/app/components/molecules/DateFilter";
-import { StatusSelect } from "@/app/components/molecules/StatusSelect";
+import { StatusFilter } from "@/app/components/molecules/StatusFilter";
 import { LocationCard } from "@/app/components/organisms/LocationCard";
 import { LocationsTemplate } from "@/app/components/templates/LocationsTemplate";
 import { useLocalHistory } from "@/app/store/use-local-history";
@@ -15,8 +15,17 @@ import {
   deleteHistoryBefore,
   updateVisit,
 } from "@/app/lib/local-history";
-import { VISIT_OPTIONS } from "@/app/lib/schemas";
+import type { VisitStatus } from "@/app/types/survey";
 import { dateKey } from "@/app/utils/format-date";
+
+const filters = [
+  { value: "", label: "Semua" },
+  { value: "pending", label: "Pending" },
+  { value: "visited", label: "Selesai" },
+  { value: "reschedule", label: "Ulang" },
+  { value: "not_found", label: "Tidak ada" },
+] as const satisfies readonly { value: VisitStatus | ""; label: string }[];
+
 export function LocationsWorkspace() {
   const history = useLocalHistory();
   const [date, setDate] = useState("");
@@ -54,80 +63,84 @@ export function LocationsWorkspace() {
   }
   return (
     <LocationsTemplate
+      count={date || status
+        ? `${entries.length} dari ${history.entries.length} tujuan`
+        : `${history.entries.length} tujuan`}
       filters={
-        <div className="panel space-y-4">
-          <div className="grid gap-3 min-[420px]:grid-cols-2">
-            <DateFilter value={date} onChange={setDate} />
-            <StatusSelect
-              label="Filter status"
-              value={status}
-              onChange={setStatus}
-              options={[{ value: "", label: "Semua status" }, ...VISIT_OPTIONS]}
-            />
+        <div>
+          <StatusFilter value={status} onChange={setStatus} options={filters} />
+          <div className="flex items-center gap-1">
+            <DateFilter value={date} onChange={setDate} compact />
+            {(date || status) && (
+              <button
+                type="button"
+                className="flex min-h-12 w-12 items-center justify-center rounded-full text-brand active:bg-tint"
+                aria-label="Reset filter"
+                title="Reset filter"
+                onClick={() => {
+                  setDate("");
+                  setStatus("");
+                }}
+              >
+                <Icon name="close" />
+              </button>
+            )}
           </div>
-          {(date || status) && (
-            <Button
-              variant="quiet"
-              onClick={() => {
-                setDate("");
-                setStatus("");
-              }}
-            >
-              Reset filter
-            </Button>
-          )}
           {history.error && <Alert error>{history.error}</Alert>}
-          <p aria-live="polite" className="text-sm font-medium tabular-nums text-muted">
-            {entries.length} dari {history.entries.length} tujuan
-          </p>
         </div>
       }
       maintenance={
-        <section
-          className="space-y-4 border-t border-line pt-6"
-          aria-label="Kelola riwayat"
-        >
-          <h2 className="text-lg font-semibold">Kelola riwayat</h2>
-          <DateFilter
-            label="Hapus riwayat sebelum tanggal"
-            value={cutoff}
-            onChange={setCutoff}
-          />
-          <div className="grid gap-3 min-[420px]:grid-cols-2">
-            <Button
-              variant="danger"
-              disabled={!cutoff || busy || !history.ready}
-              onClick={() => void clean(false)}
-            >
-              Hapus yang lama
-            </Button>
-            <Button
-              variant="danger"
-              disabled={busy || !history.ready}
-              onClick={() => void clean(true)}
-            >
-              <Icon name="trash" className="size-4" />
-              Bersihkan semua
-            </Button>
-          </div>
+        <>
+          {(history.entries.length > 0 || history.error) && (
+            <details className="disclosure rounded-xl border border-line bg-white px-4">
+              <summary>
+                Kelola riwayat
+                <Icon name="chevron" className="ml-auto size-4" />
+              </summary>
+              <div className="space-y-3 pb-4 pt-2">
+                <DateFilter
+                  label="Hapus riwayat sebelum tanggal"
+                  value={cutoff}
+                  onChange={setCutoff}
+                />
+                <div className="grid gap-3 min-[420px]:grid-cols-2">
+                  <Button
+                    variant="danger"
+                    disabled={!cutoff || busy || !history.ready}
+                    onClick={() => void clean(false)}
+                  >
+                    Hapus yang lama
+                  </Button>
+                  <Button
+                    variant="danger"
+                    disabled={busy || !history.ready}
+                    onClick={() => void clean(true)}
+                  >
+                    <Icon name="trash" className="size-4" />
+                    Bersihkan semua
+                  </Button>
+                </div>
+              </div>
+            </details>
+          )}
           {message && <Alert>{message}</Alert>}
-        </section>
+        </>
       }
     >
       {!history.ready ? (
         <Spinner label="Membaca riwayat…" />
       ) : !entries.length ? (
-        <div className="py-5 text-center">
-          <Icon name="history" className="mx-auto mb-3 size-8 text-muted" />
+        <div className="panel text-center">
+          <Icon name="history" className="mx-auto mb-3 size-8 text-brand" />
           <h2 className="font-semibold">
             {date || status
               ? "Tidak ada kunjungan yang sesuai"
               : "Belum ada kunjungan tersimpan"}
           </h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-5 text-secondary">
             {date || status
               ? "Ubah atau reset filter untuk melihat tujuan lainnya."
-              : "Simpan tujuan dari halaman Foto lokasi untuk memulai riwayat."}
+              : "Simpan tujuan dari tab Scan untuk melihatnya di sini."}
           </p>
         </div>
       ) : (

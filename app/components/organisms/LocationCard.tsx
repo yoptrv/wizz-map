@@ -17,6 +17,13 @@ const statusTone = {
   reschedule: "warning",
 } as const;
 
+const statusBorder = {
+  visited: "border-l-success",
+  pending: "border-l-brand",
+  not_found: "border-l-danger",
+  reschedule: "border-l-warning",
+} as const;
+
 export function LocationCard({
   entry,
   onUpdate,
@@ -60,17 +67,17 @@ export function LocationCard({
     }
   }
   return (
-    <article className="panel space-y-4">
+    <article className={`panel space-y-3 border-l-[3px] ${statusBorder[entry.status]}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Badge tone={statusTone[entry.status]}>
           {VISIT_OPTIONS.find((option) => option.value === entry.status)?.label}
         </Badge>
-        <p className="text-[0.8125rem] text-muted">
-          Disimpan {formatDate(entry.createdAt)}
+        <p className="text-xs tabular-nums text-secondary">
+          <span className="sr-only">Disimpan </span>{formatDate(entry.createdAt)}
         </p>
       </div>
       <div className="space-y-2">
-        <h2 className="text-lg font-semibold leading-7">
+        <h2 className="text-lg font-bold leading-6">
           {entry.data.photoAddress || "Tujuan berdasarkan koordinat"}
         </h2>
         <CoordinatesBadge
@@ -83,49 +90,54 @@ export function LocationCard({
           Kode · {entry.data.photoCode}
         </p>
       )}
+      {entry.note && <p className="whitespace-pre-line text-sm text-secondary">{entry.note}</p>}
       <MapActions
         mapsSearchUrl={entry.mapsSearchUrl}
         mapsDirUrl={entry.mapsDirUrl}
       />
-      <form
-        onSubmit={submit}
-        className="space-y-4 border-t border-line pt-4"
-      >
-        <StatusSelect
-          value={status}
-          options={VISIT_OPTIONS}
-          disabled={busy}
-          onChange={(value) => {
-            const parsed = visitStatusSchema.safeParse(value);
-            if (parsed.success) setStatus(parsed.data);
-          }}
-        />
-        <label
-          htmlFor={`${id}-note`}
-          className="block space-y-2 text-sm font-semibold"
-        >
-          <span className="block">Catatan lapangan</span>
-          <textarea
-            id={`${id}-note`}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            maxLength={2000}
+      <details className="disclosure border-t border-line">
+        <summary>
+          <Icon name="edit" className="size-4 text-brand" />
+          Status dan catatan
+          <Icon name="chevron" className="ml-auto size-4" />
+        </summary>
+        <form onSubmit={submit} className="space-y-3 pt-2">
+          <StatusSelect
+            value={status}
+            options={VISIT_OPTIONS}
             disabled={busy}
-            placeholder="Tambahkan hasil kunjungan…"
-            className="field min-h-24"
+            onChange={(value) => {
+              const parsed = visitStatusSchema.safeParse(value);
+              if (parsed.success) setStatus(parsed.data);
+            }}
           />
-        </label>
-        <div className="grid gap-3 min-[460px]:grid-cols-2">
-          <Button type="submit" variant="secondary" disabled={busy}>
-            <Icon name="check" className="size-4" />
-            {busy ? "Menyimpan…" : "Simpan perubahan"}
-          </Button>
-          <Button variant="danger" onClick={remove} disabled={busy}>
-            <Icon name="trash" className="size-4" />
-            Hapus tujuan
-          </Button>
-        </div>
-      </form>
+          <label
+            htmlFor={`${id}-note`}
+            className="block space-y-2 text-sm font-semibold"
+          >
+            <span className="block">Catatan lapangan</span>
+            <textarea
+              id={`${id}-note`}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={2000}
+              disabled={busy}
+              placeholder="Tambahkan hasil kunjungan…"
+              className="field min-h-24"
+            />
+          </label>
+          <div className="grid gap-3 min-[460px]:grid-cols-2">
+            <Button type="submit" variant="secondary" disabled={busy}>
+              <Icon name="check" className="size-4" />
+              {busy ? "Menyimpan…" : "Simpan perubahan"}
+            </Button>
+            <Button variant="danger" onClick={remove} disabled={busy}>
+              <Icon name="trash" className="size-4" />
+              Hapus tujuan
+            </Button>
+          </div>
+        </form>
+      </details>
       {message && <Alert>{message}</Alert>}
     </article>
   );

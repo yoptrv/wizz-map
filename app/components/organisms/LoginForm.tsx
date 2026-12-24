@@ -40,7 +40,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5" aria-busy={pending}>
+    <form onSubmit={submit} className="space-y-4" aria-busy={pending}>
       <FormField
         id="username"
         name="username"
@@ -67,7 +67,7 @@ export function LoginForm() {
         disabled={pending}
       />
       {error && <Alert error>{error}</Alert>}
-      <Button type="submit" disabled={pending} className="mt-1 w-full">
+      <Button type="submit" disabled={pending}>
         {pending ? "Sedang masuk…" : "Masuk"}
         {!pending && <Icon name="arrow" />}
       </Button>

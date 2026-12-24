@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "@/app/components/atoms/Brand";
 import { Icon } from "@/app/components/atoms/Icon";
-import { buildHomeDirectionsUrl } from "@/app/lib/maps-url";
+import { HomeAction } from "@/app/components/organisms/HomeAction";
 import type { Role } from "@/app/types/survey";
 export function AppShell({
   children,
@@ -15,68 +15,41 @@ export function AppShell({
   role: Role;
   actions: ReactNode;
 }) {
-  const links = [
-    { key: "upload", href: "/", label: "Foto lokasi", icon: "photo" },
-    { key: "locations", href: "/locations", label: "Kunjungan", icon: "history" },
-    { key: "status", href: "/status", label: "Sistem", icon: "activity" },
-  ] as const;
-  const homeUrl = buildHomeDirectionsUrl(
-    process.env.WIZZMAPS_HOME_LATITUDE,
-    process.env.WIZZMAPS_HOME_LONGITUDE,
-  );
-
   return (
-    <div className="min-h-viewport">
+    <div className="flex-1">
       <a href="#content" className="sr-only focus:not-sr-only focus:block focus:p-4">
         Ke konten utama
       </a>
-      <header className="sticky -top-[68px] z-10 border-b border-line bg-white md:top-0">
-        <div className="mx-auto grid max-w-5xl grid-cols-[1fr_auto] items-center px-4 md:grid-cols-[1fr_auto_1fr] md:px-8">
-          <Link href="/" className="flex min-h-[68px] w-fit items-center">
+      <header className="h-14 border-b border-line bg-white">
+        <div className="mx-auto flex h-full max-w-2xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="inline-flex min-h-12 items-center">
             <Brand />
           </Link>
-          <nav
-            aria-label="Navigasi utama"
-            className="col-span-2 row-start-2 -mx-4 flex border-t border-line md:col-span-1 md:col-start-2 md:row-start-1 md:mx-0 md:border-t-0"
-          >
-            {links.map((link) => {
-              if (link.key === "status" && role !== "dev") return null;
-              return (
-                <Link
-                  key={link.key}
-                  href={link.href}
-                  aria-current={active === link.key ? "page" : undefined}
-                  className="flex min-h-12 flex-1 items-center justify-center gap-1.5 border-b-[3px] border-transparent px-1 pt-[3px] text-sm font-semibold whitespace-nowrap text-muted hover:bg-canvas aria-[current=page]:border-brand aria-[current=page]:bg-tint aria-[current=page]:text-brand-dark md:min-h-[72px] md:gap-2 md:px-3 lg:px-5"
-                >
-                  <Icon
-                    name={link.icon}
-                    className={homeUrl && role === "dev"
-                      ? "hidden size-[18px] md:block"
-                      : "hidden size-[18px] min-[352px]:block"}
-                  />
-                  {link.label}
-                </Link>
-              );
-            })}
-            {homeUrl && (
-              <a
-                href={homeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-12 flex-1 items-center justify-center border-b-[3px] border-transparent px-2 pt-[3px] text-sm font-semibold text-brand-dark hover:bg-tint md:min-h-[72px] md:px-3 lg:px-5"
-              >
-                Pulang
-              </a>
-            )}
-          </nav>
-          <div className="col-start-2 row-start-1 justify-self-end md:col-start-3">
-            {actions}
-          </div>
+          {actions}
         </div>
       </header>
-      <main id="content" className="mx-auto w-full max-w-3xl space-y-6 px-4 pt-6 pb-14 sm:px-6 sm:pt-10">
+      <main id="content" className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pb-24 pt-4 sm:gap-5 sm:px-6 sm:pt-6">
         {children}
       </main>
+      <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-10 h-16 border-t border-line bg-white">
+        <div className="mx-auto flex h-full max-w-2xl">
+          <Link href="/" className="nav-item" aria-current={active === "upload" ? "page" : undefined}>
+            <span className="rounded-full px-4 py-1"><Icon name="scan" className="size-[22px]" /></span>
+            Scan
+          </Link>
+          <HomeAction />
+          <Link href="/locations" className="nav-item" aria-current={active === "locations" ? "page" : undefined}>
+            <span className="rounded-full px-4 py-1"><Icon name="history" className="size-[22px]" /></span>
+            Kunjungan
+          </Link>
+          {role === "dev" && (
+            <Link href="/status" className="nav-item" aria-current={active === "status" ? "page" : undefined}>
+              <span className="rounded-full px-4 py-1"><Icon name="activity" className="size-[22px]" /></span>
+              Status
+            </Link>
+          )}
+        </div>
+      </nav>
     </div>
   );
 }

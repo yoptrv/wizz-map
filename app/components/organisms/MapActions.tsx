@@ -28,7 +28,7 @@ export function MapActions({
     }
   }
   return (
-    <div className="space-y-2">
+    <div className="space-y-1">
       <a
         href={direction || search}
         target="_blank"
@@ -38,32 +38,34 @@ export function MapActions({
         <Icon name="navigate" className="size-5 fill-current" />
         {direction ? "Navigasi" : "Buka Maps"}
       </a>
-      <div className="grid grid-cols-3 gap-2 max-sm:[&>*]:flex-col max-sm:[&>*]:gap-1 max-sm:[&>*]:px-1 max-sm:[&>*]:text-[0.8125rem]">
+      <div className="grid grid-cols-3 gap-1">
         <a
           href={search}
+          aria-label="Pin lokasi di Google Maps"
           target="_blank"
           rel="noopener noreferrer"
-          className={buttonClass("quiet")}
+          className={buttonClass("subtle")}
         >
           <Icon name="pin" />
-          Lihat Pin
+          Pin
         </a>
-        <Button variant="quiet" onClick={copy}>
+        <Button variant="subtle" onClick={copy} aria-label="Salin tautan Maps">
           <Icon name="copy" />
           Salin
         </Button>
         <a
           href={buildWhatsAppShareUrl(direction || search)}
+          aria-label="WA, bagikan lewat WhatsApp"
           target="_blank"
           rel="noopener noreferrer"
-          className={buttonClass("quiet")}
+          className={buttonClass("subtle")}
         >
           <Icon name="share" />
-          Share WA
+          WA
         </a>
       </div>
       {message && (
-        <p role="status" className="text-sm text-muted">
+        <p role="status" className="text-center text-sm text-secondary">
           {message}
         </p>
       )}

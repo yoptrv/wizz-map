@@ -4,14 +4,19 @@ const config = {
   theme: {
     extend: {
       colors: {
-        ink: "#122638",
-        muted: "#495f70",
-        canvas: "#f1f5f8",
-        line: "#cbd6df",
-        control: "#778c9b",
-        brand: "#006ba6",
-        "brand-dark": "#004f80",
-        tint: "#e9f5ff",
+        white: "#FFFFFF",
+        ink: "#0F172A",
+        secondary: "#475569",
+        muted: "#64748B",
+        canvas: "#F1F5F9",
+        line: "#E2E8F0",
+        control: "#94A3B8",
+        brand: "#0369A1",
+        "brand-dark": "#025482",
+        tint: "#E0F2FE",
+        success: { DEFAULT: "#166534", soft: "#DCFCE7" },
+        warning: { DEFAULT: "#92400E", soft: "#FEF3C7" },
+        danger: { DEFAULT: "#991B1B", soft: "#FEE2E2" },
       },
       fontFamily: {
         sans: ["var(--font-geist-sans, system-ui)", "sans-serif"],
