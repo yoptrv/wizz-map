@@ -30,7 +30,7 @@ export function PhotoPicker({
         />
         <label
           htmlFor={id}
-          className={`${buttonClass()} w-full cursor-pointer peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-brand peer-disabled:cursor-not-allowed peer-disabled:border-line peer-disabled:bg-canvas peer-disabled:text-muted sm:w-auto sm:px-6`}
+          className={`${buttonClass()} w-full cursor-pointer peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-brand peer-disabled:cursor-not-allowed peer-disabled:border-line peer-disabled:bg-canvas peer-disabled:text-muted sm:w-auto sm:px-6`}
         >
           <Icon name="upload" />
           Pilih foto lokasi

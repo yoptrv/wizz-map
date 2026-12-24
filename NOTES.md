@@ -20,7 +20,7 @@ Pertahankan pemrosesan foto berurutan, cleanup URL dan canvas, batas 200 entri, 
 
 - Uji langsung pada HP pengguna, termasuk versi Android, Chrome, dan kapasitas RAM yang sebenarnya.
 - Uji foto beresolusi tinggi, batch foto, kegagalan koneksi, dan kondisi penyimpanan hampir penuh.
-- Target dukungan saat ini adalah Chrome 111 ke atas. Dukungan browser yang lebih lama perlu evaluasi terpisah karena juga melibatkan CSS dan framework.
+- CSS ditargetkan ke Chrome 101 dengan Tailwind 3.4. Target dukungan bawaan Next.js tetap Chrome 111 ke atas. Uji fungsi login, unggah, dan navigasi di Android 9 dengan Chrome 101.
 - Pengujian Chrome desktop dengan viewport kecil belum membuktikan kinerja pada HP low-spec.
 
 ## Penyimpanan dan privasi

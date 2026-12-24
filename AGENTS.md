@@ -26,7 +26,7 @@ Dokumen ini adalah panduan wajib bagi AI coding agent saat mengembangkan **WizzM
 
 - **Framework:** Next.js `16.5.3` (App Router, **tanpa folder `src/`**), React `19.3.1`, **TypeScript `^5` (`strict: true`)**.
 - **Path Alias:** `@/*` → `./*` (root project).
-- **Styling:** Tailwind CSS `4.3.3` via **`@tailwindcss/turbopack`** (CSS-first di `app/globals.css`).
+- **Styling:** Tailwind CSS `3.4.19` via PostCSS dan Autoprefixer. Tema ada di `tailwind.config.mjs` dan gaya global di `app/globals.css`.
 - **Auth:** Cookie HTTP-only ter-sign (Web Crypto HMAC-SHA256) + verifikasi password `scrypt` / `crypto.timingSafeEqual` dari environment variable. **Tidak menggunakan Supabase atau database cloud.**
 - **State Management:** **`useReducer` + `useState`** bawaan React (di `app/store/`). **Tanpa Redux / Zustand** di v1 agar bundle tetap ringan di HP *low-spec*.
 - **Validasi:** **`zod`** pada semua input API Route Handler, form edit manual, dan parsing data dari `localStorage`.

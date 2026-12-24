@@ -6,7 +6,7 @@ export const metadata = { title: "Masuk | WizzMaps" };
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-6">
+    <main className="flex min-h-viewport items-center justify-center px-4 py-6">
       <div className="grid w-full max-w-md overflow-hidden rounded-2xl border border-line bg-white md:max-w-4xl md:grid-cols-2">
         <div className="relative aspect-[2.15] border-b border-line md:aspect-auto md:border-r md:border-b-0">
           <RouteIllustration />

@@ -32,7 +32,7 @@ Prinsip inti v2.1:
 | --- | --- | --- | --- |
 | **Framework** | Next.js `16.5.3` (App Router, **tanpa `src/`**), React `19.3.1` | Terpasang | Active LTS terbaru, sudah ter-patch dari CVE kritis & tinggi (Desember 2026). |
 | **Bahasa** | TypeScript `^5` (`strict: true`, alias `@/*` → `./*`) | Terpasang | Menjaga keamanan tipe & mencegah bug runtime. |
-| **Styling** | Tailwind CSS `4.3.3` + `@tailwindcss/turbopack` | Terpasang | CSS-first, ringan, cepat di-render di HP *low-spec* (Chrome 111+). |
+| **Styling** | Tailwind CSS `3.4.19` + PostCSS dan Autoprefixer | Terpasang | CSS ditargetkan ke Chrome 101 untuk HP pengguna. Dukungan aplikasi di versi tersebut perlu diuji langsung. |
 | **Arsitektur UI** | **Atomic Design** (`atoms` → `molecules` → `organisms` → `templates`) | Folder siap | Modular, DRY, mudah dirawat oleh AI agent. |
 | **State & Validasi** | **`useReducer` + `useState`** (tanpa Redux/Zustand) + **`zod`** | `zod` di-install Fase 1 | Bundle sangat kecil; `zod` memvalidasi input API, form, & `localStorage`. |
 | **Auth Privat** | Session cookie HTTP-only ter-sign (HMAC-SHA256) + env variable | Gratis, 0 service luar | Cukup untuk 2 peran: `surveyor` & `dev` (tanpa signup publik). |

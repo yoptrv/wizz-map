@@ -26,7 +26,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-viewport">
       <a href="#content" className="sr-only focus:not-sr-only focus:block focus:p-4">
         Ke konten utama
       </a>
