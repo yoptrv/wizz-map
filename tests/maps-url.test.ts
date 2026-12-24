@@ -1,6 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildGoogleMapsUrls, isAllowedGoogleMapsUrl } from "@/app/lib/maps-url";
+import { buildGoogleMapsUrls, buildHomeDirectionsUrl, isAllowedGoogleMapsUrl } from "@/app/lib/maps-url";
+
+test("builds a home route from valid configuration without fixing the origin", () => {
+  const href = buildHomeDirectionsUrl(" -6.123456 ", "106.123456");
+  assert.ok(href && isAllowedGoogleMapsUrl(href));
+  const url = new URL(href);
+  assert.equal(url.pathname, "/maps/dir/");
+  assert.equal(url.searchParams.get("destination"), "-6.123456,106.123456");
+  assert.equal(url.searchParams.get("dir_action"), "navigate");
+  assert.equal(url.searchParams.has("origin"), false);
+  assert.equal(buildHomeDirectionsUrl(" ", "106.123456"), null);
+  assert.equal(buildHomeDirectionsUrl("-6.123456"), null);
+  assert.equal(buildHomeDirectionsUrl("https://example.com", "106.123456"), null);
+  assert.equal(buildHomeDirectionsUrl("-80", "106.123456"), null);
+});
 
 test("prioritizes valid coordinates and sets api=1 for search and directions", () => {
   const urls = buildGoogleMapsUrls({ latitude: -6.123456, longitude: 106.123456, photoAddress: "Alamat lain" });

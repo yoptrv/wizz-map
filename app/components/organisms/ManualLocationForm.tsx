@@ -7,10 +7,12 @@ import { manualLocationSchema } from "@/app/lib/schemas";
 import type { ExtractedLocation } from "@/app/types/survey";
 export function ManualLocationForm({
   initial,
+  includePhotoCode = true,
   onApply,
   onCancel,
 }: {
   initial: Partial<ExtractedLocation>;
+  includePhotoCode?: boolean;
   onApply: (data: ExtractedLocation) => void;
   onCancel: () => void;
 }) {
@@ -23,10 +25,10 @@ export function ManualLocationForm({
     const longitude = String(form.get("longitude") ?? "").trim();
     const result = manualLocationSchema.safeParse({
       ...initial,
-      photoAddress: form.get("photoAddress"),
+      photoAddress: String(form.get("photoAddress") ?? "").trim(),
       photoCode: String(form.get("photoCode") ?? "").trim() || undefined,
-      latitude: latitude ? Number(latitude.replace(",", ".")) : undefined,
-      longitude: longitude ? Number(longitude.replace(",", ".")) : undefined,
+      latitude: latitude ? Number(latitude.replace(",", ".").replace("−", "-")) : undefined,
+      longitude: longitude ? Number(longitude.replace(",", ".").replace("−", "-")) : undefined,
     });
     if (!result.success) {
       setError(
@@ -67,13 +69,15 @@ export function ManualLocationForm({
           placeholder="106.123456"
         />
       </div>
-      <FormField
-        id={`${id}-code`}
-        name="photoCode"
-        label="Kode foto (opsional)"
-        defaultValue={initial.photoCode ?? ""}
-        maxLength={100}
-      />
+      {includePhotoCode && (
+        <FormField
+          id={`${id}-code`}
+          name="photoCode"
+          label="Kode foto (opsional)"
+          defaultValue={initial.photoCode ?? ""}
+          maxLength={100}
+        />
+      )}
       {error && <Alert error>{error}</Alert>}
       <div className="grid grid-cols-2 gap-3">
         <Button type="submit" variant="secondary">

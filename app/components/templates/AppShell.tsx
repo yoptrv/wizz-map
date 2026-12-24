@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "@/app/components/atoms/Brand";
 import { Icon } from "@/app/components/atoms/Icon";
+import { buildHomeDirectionsUrl } from "@/app/lib/maps-url";
 import type { Role } from "@/app/types/survey";
 export function AppShell({
   children,
@@ -19,6 +20,10 @@ export function AppShell({
     { key: "locations", href: "/locations", label: "Kunjungan", icon: "history" },
     { key: "status", href: "/status", label: "Sistem", icon: "activity" },
   ] as const;
+  const homeUrl = buildHomeDirectionsUrl(
+    process.env.WIZZMAPS_HOME_LATITUDE,
+    process.env.WIZZMAPS_HOME_LONGITUDE,
+  );
 
   return (
     <div className="min-h-dvh">
@@ -43,11 +48,26 @@ export function AppShell({
                   aria-current={active === link.key ? "page" : undefined}
                   className="flex min-h-12 flex-1 items-center justify-center gap-1.5 border-b-[3px] border-transparent px-1 pt-[3px] text-sm font-semibold whitespace-nowrap text-muted hover:bg-canvas aria-[current=page]:border-brand aria-[current=page]:bg-tint aria-[current=page]:text-brand-dark md:min-h-[72px] md:gap-2 md:px-3 lg:px-5"
                 >
-                  <Icon name={link.icon} className="hidden size-[18px] min-[352px]:block" />
+                  <Icon
+                    name={link.icon}
+                    className={homeUrl && role === "dev"
+                      ? "hidden size-[18px] md:block"
+                      : "hidden size-[18px] min-[352px]:block"}
+                  />
                   {link.label}
                 </Link>
               );
             })}
+            {homeUrl && (
+              <a
+                href={homeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-12 flex-1 items-center justify-center border-b-[3px] border-transparent px-2 pt-[3px] text-sm font-semibold text-brand-dark hover:bg-tint md:min-h-[72px] md:px-3 lg:px-5"
+              >
+                Pulang
+              </a>
+            )}
           </nav>
           <div className="col-start-2 row-start-1 justify-self-end md:col-start-3">
             {actions}

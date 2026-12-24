@@ -4,6 +4,7 @@ import { Icon } from "@/app/components/atoms/Icon";
 import { Alert } from "@/app/components/atoms/Alert";
 import { PhotoPicker } from "@/app/components/molecules/PhotoPicker";
 import { BatchQueueList } from "@/app/components/organisms/BatchQueueList";
+import { ManualDestination } from "@/app/components/organisms/ManualDestination";
 import { UploadTemplate } from "@/app/components/templates/UploadTemplate";
 import { useUploadQueue } from "@/app/store/use-upload-queue";
 import { useLocalHistory } from "@/app/store/use-local-history";
@@ -14,6 +15,7 @@ export function UploadWorkspace() {
   const [timemark, setTimemark] = useState(true);
   return (
     <UploadTemplate
+      manual={<ManualDestination historyReady={history.ready} />}
       picker={
         <>
           <PhotoPicker
